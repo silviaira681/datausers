@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Users</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .btn-tambah {
+            background: #198754;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .btn-tambah:hover {
+            background: #157347;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #0d6efd;
+            color: white;
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        tr:hover {
+            background: #eef5ff;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: black;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-hapus {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .loading {
+            text-align: center;
+            color: #0d6efd;
+        }
+
+        .error {
+            text-align: center;
+            color: red;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Data Users dari Database</h2>
+
+    <button class="btn-tambah" onclick="tambahData()">
+        + Tambah Data
+    </button>
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th width="70">NO / ID</th>
+                <th>NAMA</th>
+                <th>EMAIL</th>
+                <th>ALAMAT</th>
+                <th width="180">AKSI</th>
+            </tr>
+
+        </thead>
+
+        <tbody id="hasil">
+
+            <tr>
+                <td colspan="5" class="loading">
+                    Memuat data...
+                </td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<script>
+
+function loadData() {
+
+    fetch("data_json.php")
+
+    .then(response => {
+
+        if (!response.ok) {
+            throw new Error("HTTP Error " + response.status);
+        }
+
+        return response.json();
+
+    })
+
+    .then(data => {
+
+        let html = "";
+
+        data.forEach(item => {
+
+            html += `
+                <tr>
+
+                    <td class="center">
+                        ${item.id}
+                    </td>
+
+                    <td>
+                        ${item.name}
+                    </td>
+
+                    <td>
+                        ${item.email}
+                    </td>
+
+                    <td>
+                        ${item.address.street},
+                        ${item.address.suite},
+                        ${item.address.city},
+                        ${item.address.zipcode}
+                    </td>
+
+                    <td class="center">
+
+                        <button
+                            class="btn-edit"
+                            onclick="editData(${item.id})">
+                            Edit
+                        </button>
+
+                        <button
+                            class="btn-hapus"
+                            onclick="hapusData(${item.id})">
+                            Hapus
+                        </button>
+
+                    </td>
+
+                </tr>
+            `;
+
+        });
+
+        document.getElementById("hasil").innerHTML = html;
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+        document.getElementById("hasil").innerHTML = `
+            <tr>
+                <td colspan="5" class="error">
+                    Gagal mengambil data.
+                </td>
+            </tr>
+        `;
+
+    });
+
+}
+
+
+function tambahData() {
+
+    window.location.href = "tambah.php";
+
+}
+
+
+function editData(id) {
+
+    window.location.href = "edit.php?id=" + id;
+
+}
+
+
+function hapusData(id) {
+
+    if (confirm("Yakin ingin menghapus data ID " + id + "?")) {
+
+        window.location.href = "hapus.php?id=" + id;
+
+    }
+
+}
+
+
+loadData();
+
+</script>
+
+</body>
+</html>
